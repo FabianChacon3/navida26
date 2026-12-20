@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="description" content="Elige un nombre de la lista para anotar qué le gustaría recibir, o añade a alguien nuevo.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lista de Navidad 2026">
+  <meta property="og:description" content="Elige un nombre para anotar qué le gustaría recibir, o añade a alguien nuevo.">
+  <title>Lista de Navidad 2026 · Escribir idea de regalo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-pagina="Escribir idea de regalo">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra-superior">
+    <div class="barra-superior-interior">
+      <a class="enlace-volver" href="index.html">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Volver al inicio</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor" tabindex="-1">
+    <div class="encabezado-pagina">
+      <h1>Escribir idea de regalo</h1>
+      <p class="subtitulo">Elige un nombre de la lista para anotar qué le gustaría recibir, o añade a alguien nuevo.</p>
+    </div>
+
+    <fieldset class="segmentado-fieldset" aria-label="Modo de formulario">
+      <legend class="sr-only">¿Qué deseas hacer?</legend>
+      <div class="segmentado">
+        <label class="segmentado-opcion" for="modoEditar">
+          <input id="modoEditar" type="radio" name="modo" value="editar" checked>
+          <span class="segmentado-etiqueta">Elegir de la lista</span>
+        </label>
+        <label class="segmentado-opcion" for="modoNuevo">
+          <input id="modoNuevo" type="radio" name="modo" value="crear">
+          <span class="segmentado-etiqueta">Añadir a alguien</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div id="avisoSinConfigurar" class="aviso aviso-error" role="alert" hidden>
+      <p>La lista todavía no está conectada. Avisa a quien la organiza.</p>
+    </div>
+
+    <section id="tarjetaExito" class="tarjeta-exito" role="status" aria-live="polite" hidden>
+      <div class="exito-cabecera">
+        <div class="exito-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <h2>Guardado correctamente</h2>
+      </div>
+      <p id="textoExito">La idea de regalo ya quedó guardada en la lista.</p>
+      <div class="exito-acciones">
+        <a class="btn btn-primario" href="ver.html">Ver la lista</a>
+        <button id="btnSecundarioExito" type="button" class="btn btn-secundario">Elegir otro nombre</button>
+      </div>
+    </section>
+
+    <section id="panelEdicion" class="tarjeta-panel" aria-labelledby="tituloEdicion">
+      <h2 id="tituloEdicion" class="sr-only">Elegir nombre de la lista</h2>
+
+      <div id="notaCargaEdicion" class="aviso aviso-nota" aria-live="polite" hidden>
+        <p id="textoCargaEdicion"></p>
+      </div>
+
+      <div id="avisoErrorEdicion" class="aviso aviso-error" role="alert" hidden>
+        <p id="textoErrorEdicion"></p>
+        <div class="aviso-acciones">
+          <button id="btnReintentarEdicion" type="button" class="btn btn-secundario btn-linea">Reintentar</button>
+        </div>
+      </div>
+
+      <div id="estadoVacioEdicion" class="estado-vacio" hidden>
+        <p>Todavía no hay nombres en la lista.</p>
+        <button id="btnIrANuevo" type="button" class="btn btn-secundario btn-linea">Añadir a alguien</button>
+      </div>
+
+      <div id="controlesSeleccion">
+        <div class="campo">
+          <label for="buscarEdicion">Buscar por nombre</label>
+          <div class="buscador-envoltura">
+            <svg class="buscador-icono" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input id="buscarEdicion" class="input input-buscar" type="search" autocomplete="off" placeholder="Escribe parte del nombre…">
+          </div>
+        </div>
+
+        <div class="campo" style="margin-bottom: 0;">
+          <label for="selectRegistro">Elige el nombre</label>
+          <select id="selectRegistro" class="select">
+            <option value="">Selecciona una persona o mascota…</option>
+          </select>
+          <p id="ayudaSeleccion" class="campo-ayuda" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="avisoErrorGuardar" class="aviso aviso-error" role="alert" hidden>
+      <p id="textoErrorGuardar"></p>
+      <div class="aviso-acciones">
+        <button id="btnReintentarPinGuardar" type="button" class="btn btn-secundario btn-linea" hidden>Escribir PIN</button>
+      </div>
+    </div>
+
+    <form id="formularioRegistro" class="tarjeta-panel" novalidate hidden>
+      <p id="notaModoEdicion" class="nota-edicion" hidden></p>
+      <div id="camposDinamicos"></div>
+      <div class="grupo-guardar">
+        <button id="btnGuardar" type="submit" class="btn btn-primario">
+          <span id="spinnerGuardar" class="spinner" aria-hidden="true" hidden></span>
+          <span id="textoBtnGuardar">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="pie-pagina">
+    <a class="enlace-ayuda" data-ayuda-whatsapp href="#" target="_blank" rel="noopener noreferrer" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>
+      </svg>
+      <span>¿Necesitas ayuda? Escríbeme aquí</span>
+    </a>
+  </footer>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Lista = window.Lista;
+      const camposConfig = Array.isArray(Lista.config.fields) ? Lista.config.fields : [];
+
+      const modoEditar = document.getElementById('modoEditar');
+      const modoNuevo = document.getElementById('modoNuevo');
+      const avisoSinConfigurar = document.getElementById('avisoSinConfigurar');
+      const tarjetaExito = document.getElementById('tarjetaExito');
+      const textoExito = document.getElementById('textoExito');
+      const btnSecundarioExito = document.getElementById('btnSecundarioExito');
+
+      const panelEdicion = document.getElementById('panelEdicion');
+      const notaCargaEdicion = document.getElementById('notaCargaEdicion');
+      const textoCargaEdicion = document.getElementById('textoCargaEdicion');
+      const avisoErrorEdicion = document.getElementById('avisoErrorEdicion');
+      const textoErrorEdicion = document.getElementById('textoErrorEdicion');
+      const btnReintentarEdicion = document.getElementById('btnReintentarEdicion');
+      const estadoVacioEdicion = document.getElementById('estadoVacioEdicion');
+      const btnIrANuevo = document.getElementById('btnIrANuevo');
+      const controlesSeleccion = document.getElementById('controlesSeleccion');
+      const buscarEdicion = document.getElementById('buscarEdicion');
+      const selectRegistro = document.getElementById('selectRegistro');
+      const ayudaSeleccion = document.getElementById('ayudaSeleccion');
+
+      const avisoErrorGuardar = document.getElementById('avisoErrorGuardar');
+      const textoErrorGuardar = document.getElementById('textoErrorGuardar');
+      const btnReintentarPinGuardar = document.getElementById('btnReintentarPinGuardar');
+
+      const formulario = document.getElementById('formularioRegistro');
+      const notaModoEdicion = document.getElementById('notaModoEdicion');
+      const camposDinamicos = document.getElementById('camposDinamicos');
+      const btnGuardar = document.getElementById('btnGuardar');
+      const spinnerGuardar = document.getElementById('spinnerGuardar');
+      const textoBtnGuardar = document.getElementById('textoBtnGuardar');
+
+      let modoActual = 'editar';
+      let guardando = false;
+      let cargandoLista = false;
+      let listaCargada = false;
+      let registros = [];
+      let idSeleccionado = '';
+      let idInicialPendiente = leerParametroId();
+
+      // Borradores separados para no perder lo escrito al cambiar entre modos.
+      let borradorNuevo = valoresPorDefecto();
+      const borradoresEdicion = {};
+
+      // Mapa de referencias a controles generados dinámicamente.
+      const controles = {};
+
+      function leerParametroId() {
+        try {
+          const params = new URLSearchParams(window.location.search || '');
+          return String(params.get('id') || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function valoresPorDefecto() {
+        const obj = {};
+        camposConfig.forEach(function (f) {
+          if (f.default !== undefined && f.default !== null) {
+            obj[f.id] = String(f.default);
+          } else {
+            obj[f.id] = '';
+          }
+        });
+        return obj;
+      }
+
+      function normalizarSeccion(valor) {
+        return Lista.normalizarTexto(valor) === 'mascotas' ? 'Mascotas' : 'Personas';
+      }
+
+      function tieneIdea(reg) {
+        return Boolean(reg && reg.deseo && String(reg.deseo).trim() !== '');
+      }
+
+      function iconoSeccion(valor) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '18');
+        svg.setAttribute('height', '18');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        if (Lista.normalizarTexto(valor) === 'mascotas') {
+          [
+            { cx: '7.5', cy: '9.5', r: '1.8' },
+            { cx: '11.2', cy: '6.8', r: '1.8' },
+            { cx: '15.2', cy: '7.4', r: '1.8' },
+            { cx: '18', cy: '11', r: '1.7' }
+          ].forEach(function (c) {
+            const el = document.createElementNS(svgNS, 'circle');
+            el.setAttribute('cx', c.cx);
+            el.setAttribute('cy', c.cy);
+            el.setAttribute('r', c.r);
+            svg.appendChild(el);
+          });
+          const pad = document.createElementNS(svgNS, 'path');
+          pad.setAttribute('d', 'M12 12.2c-2.6 0-4.8 2.2-4.8 4.4 0 1.6 1.2 2.4 2.7 2.4.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.5 0 2.7-.8 2.7-2.4 0-2.2-2.2-4.4-4.8-4.4z');
+          svg.appendChild(pad);
+        } else {
+          const head = document.createElementNS(svgNS, 'circle');
+          head.setAttribute('cx', '12');
+          head.setAttribute('cy', '8');
+          head.setAttribute('r', '3.5');
+          svg.appendChild(head);
+          const body = document.createElementNS(svgNS, 'path');
+          body.setAttribute('d', 'M5 19.5c0-3.4 3.1-5.8 7-5.8s7 2.4 7 5.8');
+          svg.appendChild(body);
+        }
+        return svg;
+      }
+
+      function construirFormulario() {
+        camposDinamicos.textContent = '';
+
+        camposConfig.forEach(function (f) {
+          const idError = 'error-' + f.id;
+          const idInput = 'campo-' + f.id;
+
+          if (f.type === 'radio' && Array.isArray(f.options)) {
+            const fieldset = document.createElement('fieldset');
+            fieldset.className = 'segmentado-fieldset';
+            fieldset.id = idInput;
+            fieldset.setAttribute('data-campo-id', f.id);
+
+            const legend = document.createElement('legend');
+            legend.textContent = f.label;
+            if (!f.required) {
+              const spanOpc = document.createElement('span');
+              spanOpc.className = 'campo-opcional';
+              spanOpc.textContent = ' (opcional)';
+              legend.appendChild(spanOpc);
+            }
+            fieldset.appendChild(legend);
+
+            const grupo = document.createElement('div');
+            grupo.className = 'segmentado';
+
+            const radios = [];
+            f.options.forEach(function (opcion, idx) {
+              const radioId = idInput + '-' + idx;
+              const label = document.createElement('label');
+              label.className = 'segmentado-opcion';
+              label.setAttribute('for', radioId);
+
+              const radio = document.createElement('input');
+              radio.type = 'radio';
+              radio.id = radioId;
+              radio.name = 'campo_' + f.id;
+              radio.value = String(opcion);
+              radio.addEventListener('change', function () {
+                limpiarErrorCampo(f.id);
+                guardarBorradorActual();
+              });
+
+              const span = document.createElement('span');
+              span.className = 'segmentado-etiqueta';
+              if (f.id === 'seccion') {
+                span.appendChild(iconoSeccion(opcion));
+              }
+              const txt = document.createElement('span');
+              txt.textContent = String(opcion);
+              span.appendChild(txt);
+
+              label.appendChild(radio);
+              label.appendChild(span);
+              grupo.appendChild(label);
+              radios.push(radio);
+            });
+
+            fieldset.appendChild(grupo);
+
+            const errEl = document.createElement('p');
+            errEl.id = idError;
+            errEl.className = 'campo-error';
+            errEl.setAttribute('role', 'alert');
+            errEl.hidden = true;
+            fieldset.appendChild(errEl);
+
+            camposDinamicos.appendChild(fieldset);
+            controles[f.id] = {
+              def: f,
+              tipo: 'radio',
+              contenedor: fieldset,
+              radios: radios,
+              focoEl: radios[0] || fieldset,
+              errorEl: errEl
+            };
+            return;
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'campo';
+
+          const label = document.createElement('label');
+          label.setAttribute('for', idInput);
+          label.textContent = f.label;
+          if (!f.required) {
+            const spanOpc = document.createElement('span');
+            spanOpc.className = 'campo-opcional';
+            spanOpc.textContent = ' (opcional)';
+            label.appendChild(spanOpc);
+          }
+          wrap.appendChild(label);
+
+          let inputEl;
+          if (f.type === 'select' && Array.isArray(f.options)) {
+            inputEl = document.createElement('select');
+            inputEl.className = 'select';
+            if (!f.required) {
+              const vacia = document.createElement('option');
+              vacia.value = '';
+              vacia.textContent = 'Sin especificar';
+              inputEl.appendChild(vacia);
+            }
+            f.options.forEach(function (op) {
+              const opt = document.createElement('option');
+              opt.value = String(op);
+              opt.textContent = String(op);
+              inputEl.appendChild(opt);
+            });
+            inputEl.addEventListener('change', function () {
+              limpiarErrorCampo(f.id);
+              guardarBorradorActual();
+            });
+          } else if (f.type === 'textarea') {
+            inputEl = document.createElement('textarea');
+            inputEl.className = 'textarea';
+            inputEl.setAttribute('rows', '4');
+            if (f.maxLength) inputEl.maxLength = Number(f.maxLength);
+            if (f.placeholder) inputEl.placeholder = f.placeholder;
+            inputEl.addEventListener('input', function () {
+              limpiarErrorCampo(f.id);
+              guardarBorradorActual();
+            });
+          } else {
+            inputEl = document.createElement('input');
+            inputEl.type = 'text';
+            inputEl.className = 'input';
+            if (f.maxLength) inputEl.maxLength = Number(f.maxLength);
+            if (f.placeholder) inputEl.placeholder = f.placeholder;
+            if (f.autocomplete) inputEl.setAttribute('autocomplete', f.autocomplete);
+            inputEl.addEventListener('input', function () {
+              limpiarErrorCampo(f.id);
+              guardarBorradorActual();
+            });
+          }
+
+          inputEl.id = idInput;
+          inputEl.name = f.id;
+          if (f.required) inputEl.required = true;
+          wrap.appendChild(inputEl);
+
+          if (f.id === 'deseo') {
+            const ayuda = document.createElement('p');
+            ayuda.className = 'campo-ayuda';
+            ayuda.textContent = 'Puedes escribir una o varias ideas, tallas o colores.';
+            wrap.appendChild(ayuda);
+          }
+
+          const errEl = document.createElement('p');
+          errEl.id = idError;
+          errEl.className = 'campo-error';
+          errEl.setAttribute('role', 'alert');
+          errEl.hidden = true;
+          wrap.appendChild(errEl);
+
+          camposDinamicos.appendChild(wrap);
+          controles[f.id] = {
+            def: f,
+            tipo: f.type === 'select' ? 'select' : (f.type === 'textarea' ? 'textarea' : 'text'),
+            contenedor: inputEl,
+            inputEl: inputEl,
+            focoEl: inputEl,
+            errorEl: errEl
+          };
+        });
+      }
+
+      function leerValoresFormulario() {
+        const datos = {};
+        camposConfig.forEach(function (f) {
+          const ctrl = controles[f.id];
+          if (!ctrl) {
+            datos[f.id] = '';
+            return;
+          }
+          if (ctrl.tipo === 'radio') {
+            const marcado = ctrl.radios.find(function (r) { return r.checked; });
+            datos[f.id] = marcado ? marcado.value : '';
+          } else {
+            datos[f.id] = ctrl.inputEl.value;
+          }
+        });
+        return datos;
+      }
+
+      function escribirValoresFormulario(datos) {
+        const fuente = datos || valoresPorDefecto();
+        camposConfig.forEach(function (f) {
+          const ctrl = controles[f.id];
+          if (!ctrl) return;
+          let valor = fuente[f.id] === undefined || fuente[f.id] === null ? '' : String(fuente[f.id]);
+          if (f.id === 'seccion' && !valor) {
+            valor = f.default ? String(f.default) : 'Personas';
+          }
+          if (ctrl.tipo === 'radio') {
+            ctrl.radios.forEach(function (r) {
+              r.checked = r.value === valor;
+            });
+          } else {
+            ctrl.inputEl.value = valor;
+          }
+        });
+      }
+
+      function guardarBorradorActual() {
+        if (modoActual === 'crear') {
+          borradorNuevo = leerValoresFormulario();
+        } else if (idSeleccionado) {
+          borradoresEdicion[idSeleccionado] = leerValoresFormulario();
+        }
+      }
+
+      function limpiarErrorCampo(id) {
+        const ctrl = controles[id];
+        if (!ctrl) return;
+        ctrl.errorEl.textContent = '';
+        ctrl.errorEl.hidden = true;
+        ctrl.contenedor.removeAttribute('aria-invalid');
+        if (ctrl.contenedor.getAttribute('aria-describedby') === ctrl.errorEl.id) {
+          ctrl.contenedor.removeAttribute('aria-describedby');
+        }
+      }
+
+      function limpiarTodosErrores() {
+        camposConfig.forEach(function (f) { limpiarErrorCampo(f.id); });
+        ocultarErrorGuardar();
+      }
+
+      function mostrarErrorCampo(id, mensaje) {
+        const ctrl = controles[id];
+        if (!ctrl) return;
+        ctrl.errorEl.textContent = mensaje;
+        ctrl.errorEl.hidden = false;
+        ctrl.contenedor.setAttribute('aria-invalid', 'true');
+        ctrl.contenedor.setAttribute('aria-describedby', ctrl.errorEl.id);
+      }
+
+      function limpiarTextoCampo(valor, esMultilinea) {
+        const raw = String(valor === undefined || valor === null ? '' : valor);
+        if (esMultilinea) {
+          return raw
+            .replace(/\r\n?/g, '\n')
+            .replace(/[ \t]+/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        }
+        return raw.replace(/\s+/g, ' ').trim();
+      }
+
+      function validarFormulario() {
+        limpiarTodosErrores();
+        const raw = leerValoresFormulario();
+        const limpios = {};
+        let primerError = null;
+
+        camposConfig.forEach(function (f) {
+          const valor = limpiarTextoCampo(raw[f.id], f.type === 'textarea');
+          let msg = '';
+
+          if (!valor && f.required) {
+            if (f.options) {
+              msg = 'Elige una opción en «' + f.label + '».';
+            } else {
+              msg = 'Escribe un valor en «' + f.label + '».';
+            }
+          } else if (valor && f.maxLength && valor.length > f.maxLength) {
+            msg = 'Usa máximo ' + f.maxLength + ' caracteres en «' + f.label + '».';
+          } else if (valor && Array.isArray(f.options) && f.options.indexOf(valor) === -1) {
+            msg = 'Elige una opción válida en «' + f.label + '».';
+          }
+
+          if (msg) {
+            mostrarErrorCampo(f.id, msg);
+            if (!primerError) primerError = controles[f.id];
+          }
+          limpios[f.id] = valor;
+        });
+
+        if (primerError) {
+          if (primerError.focoEl && typeof primerError.focoEl.focus === 'function') {
+            primerError.focoEl.focus();
+          }
+          return null;
+        }
+        return limpios;
+      }
+
+      function mostrarErrorGuardar(mensaje, mostrarBotonPin) {
+        textoErrorGuardar.textContent = mensaje;
+        btnReintentarPinGuardar.hidden = !mostrarBotonPin;
+        avisoErrorGuardar.hidden = false;
+      }
+
+      function ocultarErrorGuardar() {
+        textoErrorGuardar.textContent = '';
+        btnReintentarPinGuardar.hidden = true;
+        avisoErrorGuardar.hidden = true;
+      }
+
+      function ocultarExito() {
+        tarjetaExito.hidden = true;
+      }
+
+      function enfocarPrimerCampo() {
+        const primero = camposConfig[0] && controles[camposConfig[0].id];
+        if (primero && primero.focoEl && typeof primero.focoEl.focus === 'function') {
+          primero.focoEl.focus();
+        }
+      }
+
+      function actualizarVisibilidadFormulario() {
+        if (modoActual === 'crear') {
+          panelEdicion.hidden = true;
+          formulario.hidden = false;
+          notaModoEdicion.hidden = true;
+          textoBtnGuardar.textContent = 'Guardar';
+        } else {
+          panelEdicion.hidden = false;
+          const seleccionado = registros.find(function (r) { return r.id === idSeleccionado; });
+          if (seleccionado) {
+            formulario.hidden = false;
+            notaModoEdicion.hidden = false;
+            notaModoEdicion.textContent = 'Escribiendo para «' + seleccionado.nombre + '». Puedes corregir el nombre o cambiar la idea de regalo cuando quieras.';
+            textoBtnGuardar.textContent = 'Guardar cambios';
+          } else {
+            formulario.hidden = true;
+            notaModoEdicion.hidden = true;
+          }
+        }
+      }
+
+      function cambiarModo(nuevoModo, opciones) {
+        const opts = opciones || {};
+        if (guardando) return;
+        guardarBorradorActual();
+        limpiarTodosErrores();
+        if (!opts.conservarExito) ocultarExito();
+
+        modoActual = nuevoModo === 'crear' ? 'crear' : 'editar';
+        modoNuevo.checked = modoActual === 'crear';
+        modoEditar.checked = modoActual === 'editar';
+
+        if (modoActual === 'crear') {
+          escribirValoresFormulario(borradorNuevo);
+        } else {
+          if (!listaCargada && !cargandoLista) {
+            cargarListaParaEdicion();
+          }
+          if (idSeleccionado) {
+            const actual = registros.find(function (r) { return r.id === idSeleccionado; });
+            if (actual) {
+              escribirValoresFormulario(borradoresEdicion[idSeleccionado] || actual);
+            } else {
+              idSeleccionado = '';
+            }
+          }
+        }
+        actualizarVisibilidadFormulario();
+      }
+
+      function poblarSelectEdicion() {
+        const filtro = Lista.normalizarTexto(buscarEdicion.value);
+        const ordenados = Lista.ordenarRegistros(registros);
+        const filtrados = filtro
+          ? ordenados.filter(function (r) {
+              const texto = Lista.normalizarTexto([r.nombre, r.seccion, r.deseo].join(' '));
+              return texto.indexOf(filtro) !== -1;
+            })
+          : ordenados;
+
+        selectRegistro.textContent = '';
+
+        const opcionBase = document.createElement('option');
+        opcionBase.value = '';
+        opcionBase.textContent = filtrados.length
+          ? 'Selecciona una persona o mascota…'
+          : 'No hay coincidencias con esa búsqueda';
+        selectRegistro.appendChild(opcionBase);
+
+        const personas = filtrados.filter(function (r) { return normalizarSeccion(r.seccion) === 'Personas'; });
+        const mascotas = filtrados.filter(function (r) { return normalizarSeccion(r.seccion) === 'Mascotas'; });
+
+        function agregarGrupo(etiqueta, items) {
+          if (!items.length) return;
+          const group = document.createElement('optgroup');
+          group.label = etiqueta;
+          items.forEach(function (r) {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            const estadoTexto = tieneIdea(r) ? 'Con idea' : 'Por escribir';
+            opt.textContent = (r.nombre || 'Sin nombre') + ' · ' + estadoTexto;
+            group.appendChild(opt);
+          });
+          selectRegistro.appendChild(group);
+        }
+
+        agregarGrupo('Personas', personas);
+        agregarGrupo('Mascotas', mascotas);
+
+        if (idSeleccionado && filtrados.some(function (r) { return r.id === idSeleccionado; })) {
+          selectRegistro.value = idSeleccionado;
+        } else if (idSeleccionado && !filtro) {
+          idSeleccionado = '';
+          selectRegistro.value = '';
+        } else {
+          selectRegistro.value = '';
+        }
+
+        if (filtro) {
+          ayudaSeleccion.hidden = false;
+          ayudaSeleccion.textContent = filtrados.length === 1
+            ? '1 resultado encontrado.'
+            : filtrados.length + ' resultados encontrados.';
+        } else {
+          ayudaSeleccion.hidden = true;
+          ayudaSeleccion.textContent = '';
+        }
+      }
+
+      function aplicarSeleccionInicial() {
+        if (!idInicialPendiente || !registros.length) return;
+        const encontrado = registros.find(function (r) { return r.id === idInicialPendiente; });
+        if (!encontrado) return;
+
+        idInicialPendiente = '';
+        idSeleccionado = encontrado.id;
+        escribirValoresFormulario(borradoresEdicion[encontrado.id] || encontrado);
+        poblarSelectEdicion();
+        actualizarVisibilidadFormulario();
+      }
+
+      function mostrarEstadoEdicion() {
+        const tieneDatos = registros.length > 0;
+        if (!Lista.apiConfigurada() && !tieneDatos) {
+          estadoVacioEdicion.hidden = true;
+          controlesSeleccion.hidden = true;
+          actualizarVisibilidadFormulario();
+          return;
+        }
+        estadoVacioEdicion.hidden = tieneDatos || cargandoLista || !listaCargada;
+        controlesSeleccion.hidden = !tieneDatos;
+        if (tieneDatos) {
+          poblarSelectEdicion();
+          aplicarSeleccionInicial();
+        }
+        actualizarVisibilidadFormulario();
+      }
+
+      function mostrarErrorEdicion(err) {
+        if (err && err.codigo === 'SIN_CONFIGURAR') {
+          ocultarErrorEdicion();
+          avisoSinConfigurar.hidden = false;
+          return;
+        }
+        if (err && err.codigo === 'PIN_CANCELADO') {
+          textoErrorEdicion.textContent = 'Esta lista es privada. Escribe el PIN para ver los nombres.';
+          btnReintentarEdicion.textContent = 'Escribir PIN';
+          btnReintentarEdicion.hidden = false;
+        } else {
+          textoErrorEdicion.textContent = (err && err.amigable && err.mensaje)
+            ? err.mensaje
+            : 'No pudimos cargar la lista. Revisa tu internet e intenta de nuevo.';
+          btnReintentarEdicion.textContent = 'Reintentar';
+          btnReintentarEdicion.hidden = false;
+        }
+        avisoErrorEdicion.hidden = false;
+      }
+
+      function ocultarErrorEdicion() {
+        avisoErrorEdicion.hidden = true;
+        textoErrorEdicion.textContent = '';
+      }
+
+      async function cargarListaParaEdicion(forzar) {
+        if (cargandoLista) return;
+
+        if (!Lista.apiConfigurada()) {
+          ocultarErrorEdicion();
+          notaCargaEdicion.hidden = true;
+          listaCargada = false;
+          avisoSinConfigurar.hidden = false;
+          mostrarEstadoEdicion();
+          return;
+        }
+
+        // Caché primero para responder al instante.
+        const cache = Lista.leerCache();
+        if (!listaCargada && cache && cache.registros.length) {
+          registros = cache.registros.slice();
+          textoCargaEdicion.textContent = 'Mostrando la última lista guardada. Actualizando…';
+          notaCargaEdicion.hidden = false;
+          mostrarEstadoEdicion();
+        } else if (forzar || !listaCargada) {
+          textoCargaEdicion.textContent = 'Cargando nombres de la lista…';
+          notaCargaEdicion.hidden = false;
+        }
+
+        ocultarErrorEdicion();
+        cargandoLista = true;
+
+        try {
+          const data = await Lista.listar();
+          registros = data.registros.slice();
+          listaCargada = true;
+          Lista.guardarCache(registros, data.actualizado);
+          notaCargaEdicion.hidden = true;
+
+          // Si el usuario aún no editó este registro, reflejamos los datos más recientes.
+          if (idSeleccionado && !borradoresEdicion[idSeleccionado]) {
+            const actualizado = registros.find(function (r) { return r.id === idSeleccionado; });
+            if (actualizado) escribirValoresFormulario(actualizado);
+          }
+        } catch (err) {
+          if (registros.length) {
+            textoCargaEdicion.textContent = 'No se pudo actualizar. Se muestran los últimos datos guardados.';
+            notaCargaEdicion.hidden = false;
+          } else {
+            notaCargaEdicion.hidden = true;
+          }
+          mostrarErrorEdicion(err);
+        } finally {
+          cargandoLista = false;
+          mostrarEstadoEdicion();
+        }
+      }
+
+      function establecerGuardando(activo) {
+        guardando = activo;
+        btnGuardar.disabled = activo;
+        spinnerGuardar.hidden = !activo;
+        formulario.setAttribute('aria-busy', activo ? 'true' : 'false');
+        modoNuevo.disabled = activo;
+        modoEditar.disabled = activo;
+        selectRegistro.disabled = activo;
+        buscarEdicion.disabled = activo;
+
+        if (activo) {
+          textoBtnGuardar.textContent = 'Guardando...';
+        } else {
+          textoBtnGuardar.textContent = modoActual === 'editar' ? 'Guardar cambios' : 'Guardar';
+        }
+
+        camposConfig.forEach(function (f) {
+          const ctrl = controles[f.id];
+          if (!ctrl) return;
+          if (ctrl.tipo === 'radio') {
+            ctrl.radios.forEach(function (r) { r.disabled = activo; });
+          } else {
+            ctrl.inputEl.disabled = activo;
+          }
+        });
+      }
+
+      async function enviarFormulario(ev) {
+        if (ev) ev.preventDefault();
+        if (guardando) return;
+
+        if (modoActual === 'editar' && !idSeleccionado) {
+          mostrarErrorGuardar('Elige primero un nombre de la lista.', false);
+          selectRegistro.focus();
+          return;
+        }
+
+        const campos = validarFormulario();
+        if (!campos) return;
+
+        if (!Lista.apiConfigurada()) {
+          avisoSinConfigurar.hidden = false;
+          ocultarErrorGuardar();
+          avisoSinConfigurar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        ocultarExito();
+        establecerGuardando(true);
+
+        try {
+          const accion = modoActual === 'editar' ? 'editar' : 'crear';
+          const guardado = await Lista.guardar(accion, campos, accion === 'editar' ? idSeleccionado : undefined);
+
+          Lista.fusionarEnCache(guardado);
+
+          const idx = registros.findIndex(function (r) { return r.id === guardado.id; });
+          if (idx >= 0) registros[idx] = guardado;
+          else registros.push(guardado);
+
+          if (accion === 'crear') {
+            borradorNuevo = valoresPorDefecto();
+            escribirValoresFormulario(borradorNuevo);
+            textoExito.textContent = 'Se añadió «' + (guardado.nombre || 'Registro') + '» a ' + normalizarSeccion(guardado.seccion) + '.';
+            btnSecundarioExito.textContent = 'Añadir otro registro';
+          } else {
+            idSeleccionado = guardado.id;
+            delete borradoresEdicion[guardado.id];
+            escribirValoresFormulario(guardado);
+            poblarSelectEdicion();
+            notaModoEdicion.textContent = 'Escribiendo para «' + guardado.nombre + '». Puedes corregir el nombre o cambiar la idea de regalo cuando quieras.';
+            textoExito.textContent = tieneIdea(guardado)
+              ? 'Ya guardamos la idea de regalo de «' + guardado.nombre + '».'
+              : 'Se actualizaron los datos de «' + (guardado.nombre || 'Registro') + '».';
+            btnSecundarioExito.textContent = 'Elegir otro nombre';
+          }
+
+          tarjetaExito.hidden = false;
+          tarjetaExito.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          if (err && err.codigo === 'PIN_CANCELADO') {
+            mostrarErrorGuardar('Esta lista es privada. Escribe el PIN para guardar los cambios.', true);
+          } else {
+            const mensaje = (err && err.amigable && err.mensaje)
+              ? err.mensaje
+              : 'No se pudo guardar en este momento. Intenta de nuevo.';
+            mostrarErrorGuardar(mensaje, false);
+          }
+        } finally {
+          establecerGuardando(false);
+        }
+      }
+
+      /* ---------- Eventos ---------- */
+      modoEditar.addEventListener('change', function () {
+        if (modoEditar.checked) cambiarModo('editar');
+      });
+      modoNuevo.addEventListener('change', function () {
+        if (modoNuevo.checked) cambiarModo('crear');
+      });
+
+      buscarEdicion.addEventListener('input', function () {
+        poblarSelectEdicion();
+      });
+
+      selectRegistro.addEventListener('change', function () {
+        guardarBorradorActual();
+        limpiarTodosErrores();
+        ocultarExito();
+        idSeleccionado = selectRegistro.value;
+
+        if (idSeleccionado) {
+          const elegido = registros.find(function (r) { return r.id === idSeleccionado; });
+          if (elegido) {
+            escribirValoresFormulario(borradoresEdicion[idSeleccionado] || elegido);
+          }
+        }
+        actualizarVisibilidadFormulario();
+
+        if (idSeleccionado && controles.deseo && !controles.deseo.inputEl.value.trim()) {
+          controles.deseo.inputEl.focus();
+        }
+      });
+
+      btnReintentarEdicion.addEventListener('click', function () {
+        cargarListaParaEdicion(true);
+      });
+
+      btnIrANuevo.addEventListener('click', function () {
+        cambiarModo('crear');
+        enfocarPrimerCampo();
+      });
+
+      btnSecundarioExito.addEventListener('click', function () {
+        ocultarExito();
+        limpiarTodosErrores();
+        if (modoActual === 'crear') {
+          borradorNuevo = valoresPorDefecto();
+          escribirValoresFormulario(borradorNuevo);
+          enfocarPrimerCampo();
+        } else {
+          idSeleccionado = '';
+          selectRegistro.value = '';
+          buscarEdicion.value = '';
+          poblarSelectEdicion();
+          actualizarVisibilidadFormulario();
+          selectRegistro.focus();
+          selectRegistro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      btnReintentarPinGuardar.addEventListener('click', function () {
+        enviarFormulario();
+      });
+
+      formulario.addEventListener('submit', enviarFormulario);
+
+      /* ---------- Inicio ---------- */
+      construirFormulario();
+      if (!Lista.apiConfigurada()) {
+        avisoSinConfigurar.hidden = false;
+      }
+      actualizarVisibilidadFormulario();
+      cargarListaParaEdicion();
+    })();
+  </script>
+</body>
+</html>
