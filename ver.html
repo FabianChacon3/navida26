@@ -38,7 +38,7 @@
   <main id="contenido" class="contenedor" tabindex="-1">
     <div class="encabezado-pagina">
       <h1 data-app-titulo>Lista de Navidad 2026</h1>
-      <p class="subtitulo">Ideas de regalo de la familia y las mascotas.</p>
+      <p class="subtitulo">Toca «Ver opciones» en cualquier nombre para ver sus fotos o enlaces.</p>
     </div>
 
     <div id="notaEstado" class="aviso aviso-nota" aria-live="polite" hidden>
@@ -115,40 +115,23 @@
       let filtroSeccion = 'Todos';
       let filtroIdea = 'Todos';
       let intervaloNota = null;
+      const idsAbiertos = {};
 
       function normalizarSeccion(valor) {
         return Lista.normalizarTexto(valor) === 'mascotas' ? 'Mascotas' : 'Personas';
       }
 
-      function tieneIdea(reg) {
-        if (!reg) return false;
-        const conDeseo = Boolean(reg.deseo && String(reg.deseo).trim() !== '');
-        const conImagen = Boolean(reg.imagen && Lista.resolverEnlaceImagen(reg.imagen));
-        return conDeseo || conImagen;
+      function obtenerOpciones(reg) {
+        return reg && Array.isArray(reg.opciones) ? reg.opciones : [];
       }
 
-      function crearIconoEnlace() {
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('width', '15');
-        svg.setAttribute('height', '15');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2.2');
-        svg.setAttribute('stroke-linecap', 'round');
-        svg.setAttribute('stroke-linejoin', 'round');
-        svg.setAttribute('aria-hidden', 'true');
-        const p1 = document.createElementNS(svgNS, 'path');
-        p1.setAttribute('d', 'M14 5h5v5');
-        const p2 = document.createElementNS(svgNS, 'path');
-        p2.setAttribute('d', 'M10 14L19 5');
-        const p3 = document.createElementNS(svgNS, 'path');
-        p3.setAttribute('d', 'M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4');
-        svg.appendChild(p1);
-        svg.appendChild(p2);
-        svg.appendChild(p3);
-        return svg;
+      function tieneIdea(reg) {
+        return obtenerOpciones(reg).length > 0;
+      }
+
+      function textoBadgeOpciones(cantidad) {
+        if (!cantidad) return 'Por escribir';
+        return cantidad === 1 ? '1 opción' : cantidad + ' opciones';
       }
 
       function crearIconoSeccion(seccion) {
@@ -211,6 +194,48 @@
         p2.setAttribute('d', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z');
         svg.appendChild(p1);
         svg.appendChild(p2);
+        return svg;
+      }
+
+      function crearIconoChevron() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '18');
+        svg.setAttribute('height', '18');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.4');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const p = document.createElementNS(svgNS, 'path');
+        p.setAttribute('d', 'M6 9l6 6 6-6');
+        svg.appendChild(p);
+        return svg;
+      }
+
+      function crearIconoEnlace() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '15');
+        svg.setAttribute('height', '15');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const p1 = document.createElementNS(svgNS, 'path');
+        p1.setAttribute('d', 'M14 5h5v5');
+        const p2 = document.createElementNS(svgNS, 'path');
+        p2.setAttribute('d', 'M10 14L19 5');
+        const p3 = document.createElementNS(svgNS, 'path');
+        p3.setAttribute('d', 'M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4');
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        svg.appendChild(p3);
         return svg;
       }
 
@@ -288,11 +313,106 @@
         listaContenido.appendChild(cont);
       }
 
-      function crearTarjeta(reg) {
-        const card = document.createElement('article');
-        card.className = 'tarjeta';
-        const conIdea = tieneIdea(reg);
+      function construirPanelDetalle(panel, reg, opciones) {
+        panel.textContent = '';
 
+        const listaOps = document.createElement('div');
+        listaOps.className = 'lista-opciones';
+
+        opciones.forEach(function (op, idx) {
+          const item = document.createElement('div');
+          item.className = 'opcion-item';
+
+          if (opciones.length > 1) {
+            const etq = document.createElement('p');
+            etq.className = 'opcion-etiqueta';
+            etq.textContent = 'Opción ' + (idx + 1);
+            item.appendChild(etq);
+          }
+
+          if (op.descripcion && String(op.descripcion).trim() !== '') {
+            const desc = document.createElement('p');
+            desc.className = 'opcion-texto';
+            desc.textContent = String(op.descripcion);
+            item.appendChild(desc);
+          }
+
+          const refImagen = Lista.resolverEnlaceImagen(op.enlace);
+          if (refImagen) {
+            const refWrap = document.createElement('div');
+            refWrap.className = 'tarjeta-referencia';
+
+            const imgLink = document.createElement('a');
+            imgLink.className = 'tarjeta-imagen-enlace';
+            imgLink.href = refImagen.href;
+            imgLink.target = '_blank';
+            imgLink.rel = 'noopener noreferrer';
+
+            const img = document.createElement('img');
+            img.className = 'tarjeta-imagen';
+            img.src = refImagen.imgSrc;
+            img.alt = 'Referencia opción ' + (idx + 1) + ' para ' + (reg.nombre || 'este regalo');
+            img.setAttribute('loading', 'lazy');
+            img.setAttribute('referrerpolicy', 'no-referrer');
+            imgLink.appendChild(img);
+
+            const refBtn = document.createElement('a');
+            refBtn.className = 'enlace-referencia';
+            refBtn.href = refImagen.href;
+            refBtn.target = '_blank';
+            refBtn.rel = 'noopener noreferrer';
+            refBtn.appendChild(crearIconoEnlace());
+            const refTxt = document.createElement('span');
+            refTxt.textContent = 'Abrir en ' + refImagen.etiquetaTienda;
+            refBtn.appendChild(refTxt);
+
+            img.addEventListener('error', function () {
+              imgLink.hidden = true;
+            });
+
+            refWrap.appendChild(imgLink);
+            refWrap.appendChild(refBtn);
+            item.appendChild(refWrap);
+          }
+
+          listaOps.appendChild(item);
+        });
+
+        panel.appendChild(listaOps);
+
+        const pie = document.createElement('div');
+        pie.className = 'tarjeta-detalle-pie';
+
+        const fechaFmt = Lista.formatearFecha(reg.ultima_actualizacion);
+        if (fechaFmt) {
+          const fecha = document.createElement('p');
+          fecha.className = 'tarjeta-pie';
+          fecha.textContent = 'Actualizado: ' + fechaFmt;
+          pie.appendChild(fecha);
+        }
+
+        const enlaceEditar = document.createElement('a');
+        enlaceEditar.className = 'enlace-editar-tarjeta';
+        enlaceEditar.href = 'escribir.html?id=' + encodeURIComponent(reg.id);
+        enlaceEditar.appendChild(crearIconoLapiz());
+        const txtEditar = document.createElement('span');
+        txtEditar.textContent = 'Añadir o editar opciones';
+        enlaceEditar.appendChild(txtEditar);
+        pie.appendChild(enlaceEditar);
+
+        panel.appendChild(pie);
+        panel.setAttribute('data-construido', '1');
+      }
+
+      function crearTarjeta(reg, autoExpandir) {
+        const card = document.createElement('article');
+        card.className = 'tarjeta tarjeta-compacta';
+
+        const opciones = obtenerOpciones(reg);
+        const cantidad = opciones.length;
+        const conIdea = cantidad > 0;
+
+        // Vista TOP (compacta, sin imágenes)
         const cabecera = document.createElement('div');
         cabecera.className = 'tarjeta-cabecera';
 
@@ -303,85 +423,85 @@
 
         const badge = document.createElement('span');
         badge.className = conIdea ? 'insignia insignia-con-idea' : 'insignia insignia-por-escribir';
-        badge.textContent = conIdea ? 'Con idea' : 'Por escribir';
+        badge.textContent = textoBadgeOpciones(cantidad);
         cabecera.appendChild(badge);
 
         card.appendChild(cabecera);
 
-        const conDeseo = Boolean(reg.deseo && String(reg.deseo).trim() !== '');
-        const refImagen = Lista.resolverEnlaceImagen(reg.imagen);
+        const resumen = document.createElement('p');
+        if (conIdea) {
+          resumen.className = 'tarjeta-resumen';
+          const primera = opciones[0];
+          const ref = Lista.resolverEnlaceImagen(primera.enlace);
+          if (primera.descripcion && primera.descripcion.trim() !== '') {
+            resumen.textContent = primera.descripcion.replace(/\s+/g, ' ').trim();
+          } else if (ref) {
+            resumen.textContent = 'Enlace de referencia en ' + ref.etiquetaTienda;
+          } else {
+            resumen.textContent = textoBadgeOpciones(cantidad);
+          }
+        } else {
+          resumen.className = 'tarjeta-resumen tarjeta-resumen-vacio';
+          resumen.textContent = 'Todavía no ha escrito qué le gustaría recibir.';
+        }
+        card.appendChild(resumen);
 
-        if (conDeseo) {
-          const deseo = document.createElement('p');
-          deseo.className = 'tarjeta-deseo';
-          deseo.textContent = String(reg.deseo);
-          card.appendChild(deseo);
-        } else if (!refImagen) {
-          const deseo = document.createElement('p');
-          deseo.className = 'tarjeta-deseo tarjeta-deseo-vacio';
-          deseo.textContent = 'Todavía no ha escrito qué le gustaría recibir.';
-          card.appendChild(deseo);
+        const accionesTop = document.createElement('div');
+        accionesTop.className = 'tarjeta-acciones-top';
+
+        if (!conIdea) {
+          const enlaceEscribir = document.createElement('a');
+          enlaceEscribir.className = 'enlace-editar-tarjeta';
+          enlaceEscribir.href = 'escribir.html?id=' + encodeURIComponent(reg.id);
+          enlaceEscribir.appendChild(crearIconoLapiz());
+          const txtEsc = document.createElement('span');
+          txtEsc.textContent = 'Escribir idea';
+          enlaceEscribir.appendChild(txtEsc);
+          accionesTop.appendChild(enlaceEscribir);
+          card.appendChild(accionesTop);
+          return card;
         }
 
-        if (refImagen) {
-          const refWrap = document.createElement('div');
-          refWrap.className = 'tarjeta-referencia';
+        const panelId = 'detalle-' + reg.id.replace(/[^a-zA-Z0-9_-]/g, '');
+        const detallePanel = document.createElement('div');
+        detallePanel.id = panelId;
+        detallePanel.className = 'tarjeta-detalle';
 
-          const imgLink = document.createElement('a');
-          imgLink.className = 'tarjeta-imagen-enlace';
-          imgLink.href = refImagen.href;
-          imgLink.target = '_blank';
-          imgLink.rel = 'noopener noreferrer';
+        const abierto = Boolean(autoExpandir || idsAbiertos[reg.id]);
+        detallePanel.hidden = !abierto;
 
-          const img = document.createElement('img');
-          img.className = 'tarjeta-imagen';
-          img.src = refImagen.imgSrc;
-          img.alt = 'Referencia para ' + (reg.nombre || 'este regalo');
-          img.setAttribute('loading', 'lazy');
-          img.setAttribute('referrerpolicy', 'no-referrer');
-          imgLink.appendChild(img);
+        const btnDesplegar = document.createElement('button');
+        btnDesplegar.type = 'button';
+        btnDesplegar.className = 'btn-desplegar';
+        btnDesplegar.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+        btnDesplegar.setAttribute('aria-controls', panelId);
 
-          const refBtn = document.createElement('a');
-          refBtn.className = 'enlace-referencia';
-          refBtn.href = refImagen.href;
-          refBtn.target = '_blank';
-          refBtn.rel = 'noopener noreferrer';
-          refBtn.appendChild(crearIconoEnlace());
-          const refTxt = document.createElement('span');
-          refTxt.textContent = 'Ver enlace (' + refImagen.dominio + ')';
-          refBtn.appendChild(refTxt);
+        const txtBtn = document.createElement('span');
+        txtBtn.textContent = abierto ? 'Ocultar opciones' : 'Ver opciones';
+        btnDesplegar.appendChild(txtBtn);
+        btnDesplegar.appendChild(crearIconoChevron());
 
-          img.addEventListener('error', function () {
-            imgLink.hidden = true;
-            refTxt.textContent = 'Ver referencia (' + refImagen.dominio + ')';
-          });
-
-          refWrap.appendChild(imgLink);
-          refWrap.appendChild(refBtn);
-          card.appendChild(refWrap);
+        if (abierto) {
+          construirPanelDetalle(detallePanel, reg, opciones);
+          resumen.hidden = true;
         }
 
-        const pieFila = document.createElement('div');
-        pieFila.className = 'tarjeta-pie-fila';
+        btnDesplegar.addEventListener('click', function () {
+          const estaAbierto = btnDesplegar.getAttribute('aria-expanded') === 'true';
+          const siguiente = !estaAbierto;
+          idsAbiertos[reg.id] = siguiente;
+          btnDesplegar.setAttribute('aria-expanded', siguiente ? 'true' : 'false');
+          txtBtn.textContent = siguiente ? 'Ocultar opciones' : 'Ver opciones';
+          detallePanel.hidden = !siguiente;
+          resumen.hidden = siguiente;
+          if (siguiente && detallePanel.getAttribute('data-construido') !== '1') {
+            construirPanelDetalle(detallePanel, reg, opciones);
+          }
+        });
 
-        const fechaFmt = Lista.formatearFecha(reg.ultima_actualizacion);
-        if (fechaFmt) {
-          const pie = document.createElement('p');
-          pie.className = 'tarjeta-pie';
-          pie.textContent = 'Actualizado: ' + fechaFmt;
-          pieFila.appendChild(pie);
-        }
-
-        const enlaceEditar = document.createElement('a');
-        enlaceEditar.className = 'enlace-editar-tarjeta';
-        enlaceEditar.href = 'escribir.html?id=' + encodeURIComponent(reg.id);
-        enlaceEditar.appendChild(crearIconoLapiz());
-        const txtEditar = document.createElement('span');
-        txtEditar.textContent = conIdea ? 'Editar' : 'Escribir idea';
-        enlaceEditar.appendChild(txtEditar);
-        pieFila.appendChild(enlaceEditar);
-
-        card.appendChild(pieFila);
+        accionesTop.appendChild(btnDesplegar);
+        card.appendChild(accionesTop);
+        card.appendChild(detallePanel);
         return card;
       }
 
@@ -461,13 +581,15 @@
         const termino = Lista.normalizarTexto(buscador.value);
         const filtrados = Lista.ordenarRegistros(registros).filter(function (reg) {
           const sec = normalizarSeccion(reg.seccion);
-          const conIdea = tieneIdea(reg);
+          const opciones = obtenerOpciones(reg);
+          const conIdea = opciones.length > 0;
           if (filtroSeccion !== 'Todos' && sec !== filtroSeccion) return false;
           if (filtroIdea === 'Con idea' && !conIdea) return false;
           if (filtroIdea === 'Por escribir' && conIdea) return false;
           if (!termino) return true;
 
-          const textoBuscable = Lista.normalizarTexto([sec, reg.nombre, reg.deseo].join(' '));
+          const textosOpciones = opciones.map(function (o) { return o.descripcion || ''; }).join(' ');
+          const textoBuscable = Lista.normalizarTexto([sec, reg.nombre, textosOpciones].join(' '));
           return textoBuscable.indexOf(termino) !== -1;
         });
 
@@ -551,7 +673,7 @@
           const contTarjetas = document.createElement('div');
           contTarjetas.className = 'lista-tarjetas';
           grupo.items.forEach(function (reg) {
-            contTarjetas.appendChild(crearTarjeta(reg));
+            contTarjetas.appendChild(crearTarjeta(reg, termino !== ''));
           });
           section.appendChild(contTarjetas);
 

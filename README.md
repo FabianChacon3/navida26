@@ -5,8 +5,8 @@ Mini aplicación web ligera y accesible para compartir por WhatsApp (sin cuentas
 ## Archivos del proyecto
 
 - `index.html`: pantalla principal (el único enlace que se comparte por WhatsApp).
-- `escribir.html`: formulario para elegir un nombre de la lista y escribir qué le gustaría recibir, o añadir a alguien nuevo.
-- `ver.html`: vista de tarjetas agrupadas en **Personas** y **Mascotas**, con buscador y filtros (`Con idea` / `Por escribir`).
+- `escribir.html`: formulario para elegir un nombre y añadir una o varias opciones de regalo (con enlace de foto o tienda por opción), o añadir a alguien nuevo.
+- `ver.html`: vista compacta (**Top**) agrupada en **Personas** y **Mascotas** sin imágenes; al tocar **Ver opciones** se despliega el detalle (**Deep**) con cada opción, su foto o botón de tienda (`Abrir en MercadoLibre`, etc.).
 - `styles.css`: estilos accesibles, responsivos y sin dependencias externas.
 - `config.js`: único archivo de configuración (título, URL de Apps Script, número de WhatsApp de ayuda y campos).
 - `Code.gs`: API para Google Apps Script conectada a Google Sheets (incluye la lista precargada).
@@ -24,9 +24,10 @@ Mini aplicación web ligera y accesible para compartir por WhatsApp (sin cuentas
 1. En la barra superior del editor de Apps Script, selecciona la función **`configurar`** y pulsa **Ejecutar**.
    *(Si ya tenías una pestaña `Lista` creada con una versión anterior, bórrala primero para que `configurar` la vuelva a crear con las 5 columnas nuevas).*
 2. Google pedirá permisos para acceder a la hoja de cálculo: acepta con **Revisar permisos → Elegir tu cuenta → Configuración avanzada → Ir a… (no seguro) → Permitir**.
-3. Regresa a la hoja de cálculo y confirma que se creó la pestaña **`Lista`** con estos encabezados:
-   `id | seccion | nombre | deseo | imagen | ultima_actualizacion`
-   y con los **27 registros precargados** (20 **Personas** y 7 **Mascotas**). Volver a ejecutar `configurar` no duplica filas. *(Si ya tenías la hoja anterior de 5 columnas, `Code.gs` inserta la columna `imagen` automáticamente sin perder ningún dato).*
+3. Regresa a la hoja de cálculo y confirma que existen dos pestañas:
+   - **`Lista`**: `id | seccion | nombre | deseo | imagen | ultima_actualizacion` (los 27 nombres precargados; `deseo` e `imagen` muestran un resumen legible de la opción 1).
+   - **`Opciones`**: `id | persona_id | nombre | descripcion | enlace | ultima_actualizacion` (permite hasta **6 opciones** por persona o mascota).
+   Volver a ejecutar `configurar` no duplica filas. *(Si ya tenías ideas guardadas en `Lista`, `Code.gs` las migra automáticamente a `Opciones` sin perder ningún dato).*
 
 ### 3. Implementar como aplicación web
 1. En Apps Script, pulsa **Implementar → Nueva implementación**.
@@ -69,7 +70,7 @@ Abre `config.js` y edita:
 ## Notas importantes
 
 - **Lista precargada:** al ejecutar `configurar` por primera vez se cargan las 20 **Personas** (Martha Cecilia, Orlando, Mery, Armando, Pipe, Jennifer, Paquita, Gabriel, La Nonita, Myriam, Luis Carlos, Angie, Yudith, Alejo, Maleja, Sofi, Luis, Marelvi, Camilo y Aura) y las 7 **Mascotas** (Lucky, Saby, Manolo, Ernesto, Mike, Agatha y Buddy). Además, desde **Añadir a alguien** en la app se puede agregar cualquier persona o mascota nueva.
-- **Imágenes y enlaces de referencia:** la columna `imagen` guarda únicamente un enlace (`http://` o `https://`), manteniendo toda la base de datos en Google Sheets. Si el enlace apunta a una foto directa o a un archivo compartido de Google Drive, la imagen se muestra dentro de la tarjeta en **Ver la lista**; si es una página de tienda (MercadoLibre, Amazon, etc.), se muestra un botón **Ver referencia** para abrirla en una pestaña nueva.
+- **Imágenes y enlaces por opción:** cada persona o mascota puede guardar hasta **6 opciones** de regalo en la pestaña `Opciones`, cada una con su propia descripción y enlace opcional (`http://` o `https://`). En **Ver la lista** las tarjetas se ven compactas primero y solo cargan fotos/enlaces cuando alguien toca **Ver opciones**. Las fotos directas y de Google Drive se muestran dentro de la tarjeta; los enlaces de tienda muestran un botón con el nombre de la tienda (por ejemplo, **Abrir en MercadoLibre**).
 - **Sin borrado:** no existe botón de eliminar para evitar accidentes en el celular; si necesitas corregir un nombre, una idea o un enlace, puedes editarlo directamente.
 - **Seguridad del PIN:** el PIN opcional es una protección ligera compartida. No guardes datos sensibles ni publiques tu `PIN_COMPARTIDO` en un repositorio público.
 - **Cambio de título y vista previa en WhatsApp:** los bots de vista previa de WhatsApp no ejecutan JavaScript. Si cambias `titulo` en `config.js`, actualiza también `<title>`, `og:title` y `og:description` en `index.html`, `escribir.html` y `ver.html`.

@@ -19,8 +19,11 @@
     cacheKey: 'listaNavidad2026',
     locale: 'es',
 
-    // Campos del formulario y de las tarjetas.
-    // Si agregas o quitas campos, actualiza también CAMPOS y ETIQUETAS en Code.gs.
+    // Campos principales de cada persona o mascota.
+    // Las ideas de regalo (varias opciones por persona) se gestionan en la hoja "Opciones".
+    maxOpciones: 6,
+    maxOpcionDesc: 300,
+    maxOpcionUrl: 500,
     fields: [
       {
         id: 'seccion',
@@ -38,22 +41,6 @@
         maxLength: 120,
         autocomplete: 'name',
         placeholder: 'Ej.: Martha Cecilia o Lucky'
-      },
-      {
-        id: 'deseo',
-        label: '¿Qué le gustaría recibir?',
-        type: 'textarea',
-        required: false,
-        maxLength: 400,
-        placeholder: 'Ej.: Una bufanda, un libro, medias o galletas…'
-      },
-      {
-        id: 'imagen',
-        label: 'Enlace de imagen o referencia',
-        type: 'url',
-        required: false,
-        maxLength: 500,
-        placeholder: 'https://…'
       }
     ]
   };
@@ -99,6 +86,27 @@
   }
 
   /* ---------- Caché local (tolerante a errores de almacenamiento) ---------- */
+  function limpiarOpciones(lista, fallbackDeseo, fallbackImagen) {
+    if (Array.isArray(lista)) {
+      return lista
+        .filter(function (o) { return o && typeof o === 'object'; })
+        .map(function (o) {
+          return {
+            id: o.id === undefined || o.id === null ? '' : String(o.id),
+            descripcion: o.descripcion === undefined || o.descripcion === null ? '' : String(o.descripcion),
+            enlace: o.enlace === undefined || o.enlace === null ? '' : String(o.enlace)
+          };
+        })
+        .filter(function (o) { return o.descripcion.trim() !== '' || o.enlace.trim() !== ''; });
+    }
+    const desc = fallbackDeseo === undefined || fallbackDeseo === null ? '' : String(fallbackDeseo);
+    const link = fallbackImagen === undefined || fallbackImagen === null ? '' : String(fallbackImagen);
+    if (desc.trim() !== '' || link.trim() !== '') {
+      return [{ id: '', descripcion: desc, enlace: link }];
+    }
+    return [];
+  }
+
   function limpiarRegistros(lista) {
     if (!Array.isArray(lista)) return [];
     return lista
@@ -108,6 +116,11 @@
         CONFIG.fields.forEach(function (f) {
           reg[f.id] = r[f.id] === undefined || r[f.id] === null ? '' : String(r[f.id]);
         });
+        const deseo = r.deseo === undefined || r.deseo === null ? '' : String(r.deseo);
+        const imagen = r.imagen === undefined || r.imagen === null ? '' : String(r.imagen);
+        reg.opciones = limpiarOpciones(r.opciones, deseo, imagen);
+        reg.deseo = reg.opciones.length ? reg.opciones[0].descripcion : deseo;
+        reg.imagen = reg.opciones.length ? reg.opciones[0].enlace : imagen;
         reg.ultima_actualizacion = typeof r.ultima_actualizacion === 'string' ? r.ultima_actualizacion : '';
         return reg;
       });
@@ -355,7 +368,7 @@
     };
   }
 
-  async function guardar(accion, campos, id) {
+  async function guardar(accion, campos, id, opciones) {
     if (accion !== 'crear' && accion !== 'editar') {
       throw crearError('ACCION', MSG.general);
     }
@@ -364,6 +377,7 @@
     }
     const body = { accion: accion, campos: campos || {} };
     if (accion === 'editar') body.id = id;
+    if (Array.isArray(opciones)) body.opciones = opciones;
     const data = await solicitar('POST', null, body, 0);
     const regs = limpiarRegistros([data.registro]);
     if (!regs.length) {
@@ -418,6 +432,24 @@
     return 'Actualizado el ' + formatearFecha(new Date(tiempo).toISOString());
   }
 
+  function nombreTiendaAmigable(hostname) {
+    const h = String(hostname || '').toLowerCase().replace(/^(www|m|articulo|producto|shop|tienda)\./i, '');
+    if (h.indexOf('mercadolibre') !== -1) return 'MercadoLibre';
+    if (h.indexOf('amazon') !== -1) return 'Amazon';
+    if (h === 'drive.google.com') return 'Google Drive';
+    if (h.indexOf('falabella') !== -1) return 'Falabella';
+    if (h.indexOf('exito.com') !== -1) return 'Éxito';
+    if (h.indexOf('zara.com') !== -1) return 'Zara';
+    if (h.indexOf('instagram.com') !== -1) return 'Instagram';
+    if (h.indexOf('pinterest') !== -1) return 'Pinterest';
+    if (h.indexOf('aliexpress') !== -1) return 'AliExpress';
+    if (h.indexOf('temu.com') !== -1) return 'Temu';
+    if (h.indexOf('shein') !== -1) return 'Shein';
+    if (h.indexOf('linio') !== -1) return 'Linio';
+    if (h.indexOf('alkosto') !== -1) return 'Alkosto';
+    return h;
+  }
+
   function resolverEnlaceImagen(raw) {
     let val = String(raw === undefined || raw === null ? '' : raw).replace(/\s+/g, '').trim();
     if (!val) return null;
@@ -443,10 +475,12 @@
       }
     }
 
+    const dominio = u.hostname.replace(/^www\./i, '');
     return {
       href: href,
       imgSrc: imgSrc,
-      dominio: u.hostname.replace(/^www\./i, '')
+      dominio: dominio,
+      etiquetaTienda: nombreTiendaAmigable(u.hostname)
     };
   }
 
