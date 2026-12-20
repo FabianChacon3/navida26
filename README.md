@@ -25,8 +25,8 @@ Mini aplicación web ligera y accesible para compartir por WhatsApp (sin cuentas
    *(Si ya tenías una pestaña `Lista` creada con una versión anterior, bórrala primero para que `configurar` la vuelva a crear con las 5 columnas nuevas).*
 2. Google pedirá permisos para acceder a la hoja de cálculo: acepta con **Revisar permisos → Elegir tu cuenta → Configuración avanzada → Ir a… (no seguro) → Permitir**.
 3. Regresa a la hoja de cálculo y confirma que se creó la pestaña **`Lista`** con estos encabezados:
-   `id | seccion | nombre | deseo | ultima_actualizacion`
-   y con los **27 registros precargados** (20 **Personas** y 7 **Mascotas**). Volver a ejecutar `configurar` no duplica filas.
+   `id | seccion | nombre | deseo | imagen | ultima_actualizacion`
+   y con los **27 registros precargados** (20 **Personas** y 7 **Mascotas**). Volver a ejecutar `configurar` no duplica filas. *(Si ya tenías la hoja anterior de 5 columnas, `Code.gs` inserta la columna `imagen` automáticamente sin perder ningún dato).*
 
 ### 3. Implementar como aplicación web
 1. En Apps Script, pulsa **Implementar → Nueva implementación**.
@@ -40,7 +40,7 @@ Mini aplicación web ligera y accesible para compartir por WhatsApp (sin cuentas
 Abre `config.js` y edita:
 - `apiUrl`: reemplaza `PEGA_AQUI_TU_URL_DE_APPS_SCRIPT` por la URL `/exec` que copiaste.
 - `whatsappAyuda`: reemplaza el número de ejemplo (`573001234567`) por tu número real (solo dígitos: código de país + número). Si lo dejas vacío (`""`), el enlace de ayuda se ocultará automáticamente.
-- `fields`: define los campos del formulario (`seccion`, `nombre` y `deseo`).
+- `fields`: define los campos del formulario (`seccion`, `nombre`, `deseo` e `imagen`).
   - **Importante:** si agregas, quitas o renombras campos en `config.js`, actualiza también `CAMPOS`, `ETIQUETAS`, `LISTA_INICIAL` y `anchos` en `Code.gs`, y borra la hoja `Lista` para que `configurar` la regenere con las columnas nuevas.
 
 ### 5. Probar la URL `/exec` y la app local
@@ -69,7 +69,8 @@ Abre `config.js` y edita:
 ## Notas importantes
 
 - **Lista precargada:** al ejecutar `configurar` por primera vez se cargan las 20 **Personas** (Martha Cecilia, Orlando, Mery, Armando, Pipe, Jennifer, Paquita, Gabriel, La Nonita, Myriam, Luis Carlos, Angie, Yudith, Alejo, Maleja, Sofi, Luis, Marelvi, Camilo y Aura) y las 7 **Mascotas** (Lucky, Saby, Manolo, Ernesto, Mike, Agatha y Buddy). Además, desde **Añadir a alguien** en la app se puede agregar cualquier persona o mascota nueva.
-- **Sin borrado:** no existe botón de eliminar para evitar accidentes en el celular; si necesitas corregir un nombre o una idea de regalo, puedes editarlo directamente.
+- **Imágenes y enlaces de referencia:** la columna `imagen` guarda únicamente un enlace (`http://` o `https://`), manteniendo toda la base de datos en Google Sheets. Si el enlace apunta a una foto directa o a un archivo compartido de Google Drive, la imagen se muestra dentro de la tarjeta en **Ver la lista**; si es una página de tienda (MercadoLibre, Amazon, etc.), se muestra un botón **Ver referencia** para abrirla en una pestaña nueva.
+- **Sin borrado:** no existe botón de eliminar para evitar accidentes en el celular; si necesitas corregir un nombre, una idea o un enlace, puedes editarlo directamente.
 - **Seguridad del PIN:** el PIN opcional es una protección ligera compartida. No guardes datos sensibles ni publiques tu `PIN_COMPARTIDO` en un repositorio público.
 - **Cambio de título y vista previa en WhatsApp:** los bots de vista previa de WhatsApp no ejecutan JavaScript. Si cambias `titulo` en `config.js`, actualiza también `<title>`, `og:title` y `og:description` en `index.html`, `escribir.html` y `ver.html`.
 - **Caché local:** el navegador guarda una copia rápida en `localStorage` para abrir la lista al instante y luego la actualiza desde Google Sheets en segundo plano.

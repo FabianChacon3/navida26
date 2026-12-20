@@ -216,7 +216,46 @@
       }
 
       function tieneIdea(reg) {
-        return Boolean(reg && reg.deseo && String(reg.deseo).trim() !== '');
+        if (!reg) return false;
+        const conDeseo = Boolean(reg.deseo && String(reg.deseo).trim() !== '');
+        const conImagen = Boolean(reg.imagen && Lista.resolverEnlaceImagen(reg.imagen));
+        return conDeseo || conImagen;
+      }
+
+      function actualizarVistaPreviaImagen() {
+        const cont = document.getElementById('vistaPreviaImagen');
+        const ctrl = controles.imagen;
+        if (!cont || !ctrl || !ctrl.inputEl) return;
+
+        cont.textContent = '';
+        const raw = String(ctrl.inputEl.value || '').trim();
+        if (!raw) {
+          cont.hidden = true;
+          return;
+        }
+
+        const ref = Lista.resolverEnlaceImagen(raw);
+        if (!ref) {
+          cont.hidden = true;
+          return;
+        }
+
+        cont.hidden = false;
+        const nota = document.createElement('p');
+        nota.className = 'vista-previa-nota';
+        nota.textContent = 'Vista previa de tu referencia:';
+        cont.appendChild(nota);
+
+        const img = document.createElement('img');
+        img.className = 'tarjeta-imagen';
+        img.src = ref.imgSrc;
+        img.alt = 'Vista previa de la imagen de referencia';
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.addEventListener('error', function () {
+          img.hidden = true;
+          nota.textContent = 'Enlace válido (' + ref.dominio + '): en la lista aparecerá como botón para abrirlo.';
+        });
+        cont.appendChild(img);
       }
 
       function iconoSeccion(valor) {
@@ -384,6 +423,21 @@
               limpiarErrorCampo(f.id);
               guardarBorradorActual();
             });
+          } else if (f.type === 'url') {
+            inputEl = document.createElement('input');
+            inputEl.type = 'url';
+            inputEl.className = 'input';
+            inputEl.setAttribute('inputmode', 'url');
+            inputEl.setAttribute('autocomplete', 'off');
+            inputEl.setAttribute('autocapitalize', 'off');
+            inputEl.setAttribute('spellcheck', 'false');
+            if (f.maxLength) inputEl.maxLength = Number(f.maxLength);
+            if (f.placeholder) inputEl.placeholder = f.placeholder;
+            inputEl.addEventListener('input', function () {
+              limpiarErrorCampo(f.id);
+              guardarBorradorActual();
+              actualizarVistaPreviaImagen();
+            });
           } else {
             inputEl = document.createElement('input');
             inputEl.type = 'text';
@@ -409,6 +463,19 @@
             wrap.appendChild(ayuda);
           }
 
+          if (f.id === 'imagen') {
+            const ayudaImg = document.createElement('p');
+            ayudaImg.className = 'campo-ayuda';
+            ayudaImg.textContent = 'Opcional: pega el enlace de una foto o producto parecido (ej. Google, MercadoLibre, Amazon o Drive).';
+            wrap.appendChild(ayudaImg);
+
+            const preview = document.createElement('div');
+            preview.id = 'vistaPreviaImagen';
+            preview.className = 'vista-previa-imagen';
+            preview.hidden = true;
+            wrap.appendChild(preview);
+          }
+
           const errEl = document.createElement('p');
           errEl.id = idError;
           errEl.className = 'campo-error';
@@ -419,7 +486,7 @@
           camposDinamicos.appendChild(wrap);
           controles[f.id] = {
             def: f,
-            tipo: f.type === 'select' ? 'select' : (f.type === 'textarea' ? 'textarea' : 'text'),
+            tipo: f.type === 'select' ? 'select' : (f.type === 'textarea' ? 'textarea' : (f.type === 'url' ? 'url' : 'text')),
             contenedor: inputEl,
             inputEl: inputEl,
             focoEl: inputEl,
@@ -463,6 +530,7 @@
             ctrl.inputEl.value = valor;
           }
         });
+        actualizarVistaPreviaImagen();
       }
 
       function guardarBorradorActual() {
@@ -517,18 +585,26 @@
         let primerError = null;
 
         camposConfig.forEach(function (f) {
-          const valor = limpiarTextoCampo(raw[f.id], f.type === 'textarea');
+          let valor = limpiarTextoCampo(raw[f.id], f.type === 'textarea');
           let msg = '';
 
-          if (!valor && f.required) {
+          if (f.type === 'url' && valor) {
+            valor = valor.replace(/\s+/g, '');
+            if (/^www\./i.test(valor)) valor = 'https://' + valor;
+            if (!Lista.resolverEnlaceImagen(valor)) {
+              msg = 'Pega un enlace válido que empiece por https:// (o déjalo vacío).';
+            }
+          }
+
+          if (!msg && !valor && f.required) {
             if (f.options) {
               msg = 'Elige una opción en «' + f.label + '».';
             } else {
               msg = 'Escribe un valor en «' + f.label + '».';
             }
-          } else if (valor && f.maxLength && valor.length > f.maxLength) {
+          } else if (!msg && valor && f.maxLength && valor.length > f.maxLength) {
             msg = 'Usa máximo ' + f.maxLength + ' caracteres en «' + f.label + '».';
-          } else if (valor && Array.isArray(f.options) && f.options.indexOf(valor) === -1) {
+          } else if (!msg && valor && Array.isArray(f.options) && f.options.indexOf(valor) === -1) {
             msg = 'Elige una opción válida en «' + f.label + '».';
           }
 

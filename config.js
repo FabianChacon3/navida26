@@ -46,6 +46,14 @@
         required: false,
         maxLength: 400,
         placeholder: 'Ej.: Una bufanda, un libro, medias o galletas…'
+      },
+      {
+        id: 'imagen',
+        label: 'Enlace de imagen o referencia',
+        type: 'url',
+        required: false,
+        maxLength: 500,
+        placeholder: 'https://…'
       }
     ]
   };
@@ -410,6 +418,38 @@
     return 'Actualizado el ' + formatearFecha(new Date(tiempo).toISOString());
   }
 
+  function resolverEnlaceImagen(raw) {
+    let val = String(raw === undefined || raw === null ? '' : raw).replace(/\s+/g, '').trim();
+    if (!val) return null;
+    if (/^www\./i.test(val)) val = 'https://' + val;
+    let u;
+    try {
+      u = new URL(val);
+    } catch (e) {
+      return null;
+    }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (!u.hostname || u.hostname.indexOf('.') === -1) return null;
+
+    const href = u.toString();
+    let imgSrc = href;
+
+    if (/^drive\.google\.com$/i.test(u.hostname)) {
+      const mFile = u.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const idParam = u.searchParams.get('id');
+      const driveId = mFile ? mFile[1] : (idParam && /^[a-zA-Z0-9_-]+$/.test(idParam) ? idParam : '');
+      if (driveId) {
+        imgSrc = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w800';
+      }
+    }
+
+    return {
+      href: href,
+      imgSrc: imgSrc,
+      dominio: u.hostname.replace(/^www\./i, '')
+    };
+  }
+
   function urlAyuda() {
     const numero = String(CONFIG.whatsappAyuda || '').replace(/\D/g, '');
     if (numero.length < 8) return '';
@@ -454,6 +494,7 @@
     ordenarRegistros: ordenarRegistros,
     formatearFecha: formatearFecha,
     textoActualizado: textoActualizado,
+    resolverEnlaceImagen: resolverEnlaceImagen,
     urlAyuda: urlAyuda
   };
 })();

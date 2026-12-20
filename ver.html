@@ -121,7 +121,34 @@
       }
 
       function tieneIdea(reg) {
-        return Boolean(reg && reg.deseo && String(reg.deseo).trim() !== '');
+        if (!reg) return false;
+        const conDeseo = Boolean(reg.deseo && String(reg.deseo).trim() !== '');
+        const conImagen = Boolean(reg.imagen && Lista.resolverEnlaceImagen(reg.imagen));
+        return conDeseo || conImagen;
+      }
+
+      function crearIconoEnlace() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '15');
+        svg.setAttribute('height', '15');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const p1 = document.createElementNS(svgNS, 'path');
+        p1.setAttribute('d', 'M14 5h5v5');
+        const p2 = document.createElementNS(svgNS, 'path');
+        p2.setAttribute('d', 'M10 14L19 5');
+        const p3 = document.createElementNS(svgNS, 'path');
+        p3.setAttribute('d', 'M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4');
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+        svg.appendChild(p3);
+        return svg;
       }
 
       function crearIconoSeccion(seccion) {
@@ -281,12 +308,58 @@
 
         card.appendChild(cabecera);
 
-        const deseo = document.createElement('p');
-        deseo.className = conIdea ? 'tarjeta-deseo' : 'tarjeta-deseo tarjeta-deseo-vacio';
-        deseo.textContent = conIdea
-          ? String(reg.deseo)
-          : 'Todavía no ha escrito qué le gustaría recibir.';
-        card.appendChild(deseo);
+        const conDeseo = Boolean(reg.deseo && String(reg.deseo).trim() !== '');
+        const refImagen = Lista.resolverEnlaceImagen(reg.imagen);
+
+        if (conDeseo) {
+          const deseo = document.createElement('p');
+          deseo.className = 'tarjeta-deseo';
+          deseo.textContent = String(reg.deseo);
+          card.appendChild(deseo);
+        } else if (!refImagen) {
+          const deseo = document.createElement('p');
+          deseo.className = 'tarjeta-deseo tarjeta-deseo-vacio';
+          deseo.textContent = 'Todavía no ha escrito qué le gustaría recibir.';
+          card.appendChild(deseo);
+        }
+
+        if (refImagen) {
+          const refWrap = document.createElement('div');
+          refWrap.className = 'tarjeta-referencia';
+
+          const imgLink = document.createElement('a');
+          imgLink.className = 'tarjeta-imagen-enlace';
+          imgLink.href = refImagen.href;
+          imgLink.target = '_blank';
+          imgLink.rel = 'noopener noreferrer';
+
+          const img = document.createElement('img');
+          img.className = 'tarjeta-imagen';
+          img.src = refImagen.imgSrc;
+          img.alt = 'Referencia para ' + (reg.nombre || 'este regalo');
+          img.setAttribute('loading', 'lazy');
+          img.setAttribute('referrerpolicy', 'no-referrer');
+          imgLink.appendChild(img);
+
+          const refBtn = document.createElement('a');
+          refBtn.className = 'enlace-referencia';
+          refBtn.href = refImagen.href;
+          refBtn.target = '_blank';
+          refBtn.rel = 'noopener noreferrer';
+          refBtn.appendChild(crearIconoEnlace());
+          const refTxt = document.createElement('span');
+          refTxt.textContent = 'Ver enlace (' + refImagen.dominio + ')';
+          refBtn.appendChild(refTxt);
+
+          img.addEventListener('error', function () {
+            imgLink.hidden = true;
+            refTxt.textContent = 'Ver referencia (' + refImagen.dominio + ')';
+          });
+
+          refWrap.appendChild(imgLink);
+          refWrap.appendChild(refBtn);
+          card.appendChild(refWrap);
+        }
 
         const pieFila = document.createElement('div');
         pieFila.className = 'tarjeta-pie-fila';
